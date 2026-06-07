@@ -355,6 +355,51 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify(data))
 
     }
+
+    else if(urlData.pathname === '/api' && req.method === 'POST') {
+
+        let body = ''
+
+        req.on('data', chunk => {
+            body += chunk.toString()
+        })
+
+        req.on('end', () => {
+            const newData = JSON.parse(body)
+            data.push(newData)
+            res.statusCode = 201
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify({
+                'message': 'Data successfully updated',
+                'data': newData
+            }))
+        })
+    }
+
+    else if (urlData.pathname.startsWith('/api/places/') && req.method === 'DELETE') {
+
+        const uuid = urlData.pathname.split('/').pop()
+        const index = data.findIndex(item => item.uuid === uuid)
+
+        if (index === -1) {
+            res.statusCode = 404
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify({
+                'status': 'error',
+                'message': 'item not found'
+            }))
+        }
+
+        const deletedItem = data.splice(index, 1)
+
+        res.statusCode === 200
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({
+            'status' : 'success',
+            'deleted' : deletedItem
+        }))
+
+    }
     
     else if (urlData.pathname === '/api/country' && req.method === 'GET') {
 
